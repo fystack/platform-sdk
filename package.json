@@ -21,7 +21,8 @@
     "@aws-sdk/client-kms": "^3.1097.0",
     "@types/crypto-js": "^4.2.2",
     "bunchee": "^4.4.8",
-    "vitest": "^1.2.2"
+    "typescript": "~5.9",
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "@aws-sdk/client-kms": "^3.0.0"
@@ -32,13 +33,13 @@
     }
   },
   "dependencies": {
-    "@solana/web3.js": "1.98.0",
+    "@solana/web3.js": "3.2.1",
     "bs58": "6.0.0",
     "buffer": "6.0.3",
     "cross-fetch": "4.0.0",
     "crypto-js": "4.2.0",
-    "ethers": "6.10.0",
-    "rpc-websockets": "10.0.0"
+    "ethers": "6.17.0",
+    "rpc-websockets": "10.0.4"
   },
   "directories": {
     "test": "test"
@@ -50,5 +51,9 @@
   "bugs": {
     "url": "https://github.com/cryptoniumX/wallet-sdk/issues"
   },
-  "homepage": "https://github.com/cryptoniumX/wallet-sdk#readme"
+  "homepage": "https://github.com/cryptoniumX/wallet-sdk#readme",
+  "overrides": {
+    "ws": "8.23.1",
+    "@types/node": "^24.0.0"
+  }
 }

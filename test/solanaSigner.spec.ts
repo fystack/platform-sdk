@@ -63,12 +63,12 @@ describe('SolanaSigner', () => {
     console.log('recent blockhashh', blockhash)
 
     // Serialize the transaction to base64
-    const serializedTransaction = transaction
-      .serialize({
+    const serializedTransaction = Buffer.from(
+      await transaction.serialize({
         requireAllSignatures: false,
         verifySignatures: false
       })
-      .toString('base64')
+    ).toString('base64')
 
     console.log('Serialized transaction:', serializedTransaction)
 
