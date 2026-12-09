@@ -237,7 +237,10 @@ export class SolanaSigner {
       // Here you would need to incorporate the signature into the transaction
       // This is a placeholder - you'll need to implement actual signature incorporation
       // based on your Solana transaction structure
-      const signedTransaction = this.incorporateSignatureIntoTransaction(transaction, signature)
+      const signedTransaction = await this.incorporateSignatureIntoTransaction(
+        transaction,
+        signature
+      )
       return signedTransaction
     })
 
@@ -246,7 +249,10 @@ export class SolanaSigner {
     return { transactions: signedTransactions }
   }
 
-  private incorporateSignatureIntoTransaction(transaction: string, signature: string): string {
+  private async incorporateSignatureIntoTransaction(
+    transaction: string,
+    signature: string
+  ): Promise<string> {
     // Decode base64 transaction to buffer
     const transactionBuffer = Buffer.from(transaction, 'base64')
 
@@ -261,7 +267,7 @@ export class SolanaSigner {
       tx.addSignature(new PublicKey(this.address), Buffer.from(signatureBuffer))
 
       // Serialize and encode back to base64
-      return Buffer.from(tx.serialize()).toString('base64')
+      return Buffer.from(await tx.serialize()).toString('base64')
     } catch (error) {
       if (error.message.includes('Versioned messages')) {
         // Deserialize as a versioned transaction
@@ -280,7 +286,7 @@ export class SolanaSigner {
         versionedTx.signatures[signerIndex] = Buffer.from(signatureBuffer)
 
         // Serialize and encode back to base64
-        return Buffer.from(versionedTx.serialize()).toString('base64')
+        return Buffer.from(await versionedTx.serialize()).toString('base64')
       }
       // If it's another type of error, rethrow it
       throw error
