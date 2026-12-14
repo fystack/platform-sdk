@@ -13,9 +13,9 @@ import {
   Provider,
   TransactionResponse,
   TransactionResponseParams,
+  TransactionRequest,
   Signature
 } from 'ethers'
-import { TransactionRequest } from 'ethers/src.ts/providers'
 import { APIService, WalletDetail } from './api'
 import {
   APICredentials,
@@ -344,7 +344,12 @@ export class EtherSigner extends AbstractSigner {
       /**
        *  The transaction access list.
        */
-      accessList: txObj.accessList
+      accessList: txObj.accessList,
+
+      /**
+       *  The EIP-7702 authorization list.
+       */
+      authorizationList: txObj.authorizationList
     }
 
     // Let the provider create the TransactionResponse using the txHash
