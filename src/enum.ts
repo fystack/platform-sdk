@@ -91,8 +91,7 @@ export enum WithdrawalStatus {
   Failed = 'FAILED',
   Executed = 'EXECUTED',
   Success = 'SUCCESS',
-  FundingGas = 'FUNDING_GAS',
-  DeniedByPolicy = 'DENIED_BY_POLICY'
+  FundingGas = 'FUNDING_GAS'
 }
 
 export enum SweepStrategy {
