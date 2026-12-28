@@ -25,7 +25,7 @@ import {
 } from './types'
 import { Environment } from './config'
 import { StatusPoller, StatusPollerOptions } from './utils/statusPoller'
-import { AddressType, TxStatus } from './enum'
+import { AddressType, TxStatus } from './enums'
 import { stringifyJSON } from './utils'
 
 export class EtherSigner extends AbstractSigner {

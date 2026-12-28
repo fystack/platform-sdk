@@ -27,7 +27,7 @@ import {
   WalletCreationStatus,
   WalletPurpose,
   WalletType
-} from './enum'
+} from './enums'
 
 // Wallet purposes Apex accepts when creating a wallet
 const CREATABLE_WALLET_PURPOSES: string[] = [
