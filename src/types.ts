@@ -15,7 +15,7 @@ import {
   WalletRole,
   WalletType,
   WithdrawalStatus
-} from './enum'
+} from './enums'
 
 export class TransactionError extends Error {
   constructor(

@@ -32,7 +32,7 @@ import {
   GetCheckoutPaymentResponse,
   GetCheckoutResponse
 } from './payment'
-import { AddressType, DestinationType, WalletPurpose, WalletType } from './enum'
+import { AddressType, DestinationType, WalletPurpose, WalletType } from './enums'
 
 interface APIResponse {
   data: any
