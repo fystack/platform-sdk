@@ -19,6 +19,7 @@ export interface APIEndpoints {
   getCheckoutPayment: (paymentId: string) => string
   getWalletCreationStatus: (walletId: string) => string
   getWalletAssets: (walletId: string) => string
+  addAssetToWallet: (walletId: string, assetId: string) => string
   getDepositAddress: (walletId: string, addressType: string) => string
   getDepositAddressByAssetId: (walletId: string, assetId: string) => string
   rescanTransaction: () => string
@@ -93,6 +94,8 @@ const createAPI = (env?: Environment, domain?: string): APIConfig => {
       getWalletCreationStatus: (walletId: string) =>
         withBaseURL(`/wallets/creation-status/${e(walletId)}`),
       getWalletAssets: (walletId: string) => withBaseURL(`/wallets/${e(walletId)}/assets`),
+      addAssetToWallet: (walletId: string, assetId: string) =>
+        withBaseURL(`/wallets/${e(walletId)}/asset/${e(assetId)}`),
       getDepositAddress: (walletId: string, addressType: string) =>
         withBaseURL(`/wallets/${e(walletId)}/deposit-address?address_type=${e(addressType)}`),
       getDepositAddressByAssetId: (walletId: string, assetId: string) =>

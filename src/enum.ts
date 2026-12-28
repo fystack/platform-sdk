@@ -24,7 +24,8 @@ export enum AddressType {
   Evm = 'evm',
   Bitcoin = 'btc',
   Solana = 'sol',
-  Tron = 'tron'
+  Tron = 'tron',
+  Stellar = 'stellar'
 }
 
 export enum AddressStandard {
@@ -40,6 +41,20 @@ export enum FeePriority {
   Low = 'low',
   Standard = 'standard',
   Fast = 'fast'
+}
+
+export enum MemoType {
+  Text = 'text',
+  Id = 'id',
+  Hash = 'hash',
+  Return = 'return'
+}
+
+export enum AssetOptInStatus {
+  None = 'none',
+  Pending = 'pending',
+  Active = 'active',
+  Failed = 'failed'
 }
 
 export enum DestinationType {

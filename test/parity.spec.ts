@@ -3,9 +3,12 @@ import fetch from 'cross-fetch'
 import {
   APIError,
   APIService,
+  AddressType,
+  AssetOptInStatus,
   EtherSigner,
   Environment,
   FystackSDK,
+  MemoType,
   StatusPoller,
   WalletPurpose,
   canonicalizeJSON,
@@ -149,6 +152,85 @@ describe('validation', () => {
     await expect(
       sdk.requestWithdrawal(walletId, { ...params, notes: '😀'.repeat(300) })
     ).resolves.toBeDefined()
+  })
+})
+
+describe('Stellar', () => {
+  const sdk = new FystackSDK({ credentials, environment: Environment.Production })
+  const params = {
+    asset: 'XLM',
+    network: 'STELLAR_MAINNET',
+    amount: '25',
+    recipientAddress: 'GRecipientAddress'
+  }
+
+  test('requests a deposit address with the stellar address type', async () => {
+    fetchMock.mockResolvedValue(respond({ success: true, data: { address: 'GDepositAddress' } }))
+
+    const deposit = await sdk.getDepositAddress(walletId, AddressType.Stellar)
+    expect(deposit.address).toBe('GDepositAddress')
+    expect(lastRequest().url).toBe(
+      `https://api.fystack.io/api/v1/wallets/${walletId}/deposit-address?address_type=stellar`
+    )
+  })
+
+  test('adds an asset with a signed PUT and no body', async () => {
+    const assetId = '33333333-3333-4333-8333-333333333333'
+    fetchMock.mockResolvedValue(
+      respond({ success: true, data: { asset_id: assetId, asset_opt_in_status: 'none' } })
+    )
+
+    const added = await sdk.addAssetToWallet(walletId, assetId)
+    expect(added.asset_opt_in_status).toBe(AssetOptInStatus.None)
+
+    const { url, init, headers } = lastRequest()
+    const path = `/api/v1/wallets/${walletId}/asset/${assetId}`
+    expect(url).toBe(`https://api.fystack.io${path}`)
+    expect(init.method).toBe('PUT')
+    expect(init.body).toBeUndefined()
+    const params = { method: 'PUT', path, timestamp: headers['ACCESS-TIMESTAMP'], body: '' }
+    expect(headers['ACCESS-SIGN']).toBe(btoa(await computeHMAC('secret', params)))
+  })
+
+  test('rejects an invalid asset ID before calling the API', async () => {
+    await expect(sdk.addAssetToWallet(walletId, 'bad')).rejects.toThrow('assetId')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  test('sends the memo and memo type', async () => {
+    fetchMock.mockResolvedValue(respond({ success: true, data: { auto_approved: true } }))
+
+    await sdk.requestWithdrawal(walletId, { ...params, memo: '123456789', memoType: MemoType.Id })
+    expect(JSON.parse(lastRequest().init.body as string)).toEqual({
+      asset: 'XLM',
+      network: 'STELLAR_MAINNET',
+      amount: '25',
+      recipient_address: 'GRecipientAddress',
+      memo: '123456789',
+      memo_type: 'id'
+    })
+  })
+
+  test('omits memo fields when they are not set', async () => {
+    fetchMock.mockResolvedValue(respond({ success: true, data: { auto_approved: true } }))
+
+    await sdk.requestWithdrawal(walletId, params)
+    const body = JSON.parse(lastRequest().init.body as string)
+    expect(body).not.toHaveProperty('memo')
+    expect(body).not.toHaveProperty('memo_type')
+  })
+
+  test('rejects memos Apex does not accept', async () => {
+    await expect(
+      sdk.requestWithdrawal(walletId, { ...params, memoType: MemoType.Text })
+    ).rejects.toThrow('memoType requires a memo')
+    await expect(
+      sdk.requestWithdrawal(walletId, { ...params, memo: '1', memoType: 'number' as MemoType })
+    ).rejects.toThrow('Invalid memo type')
+    await expect(
+      sdk.requestWithdrawal(walletId, { ...params, memo: '1'.repeat(65) })
+    ).rejects.toThrow('Memo exceeds')
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 })
 

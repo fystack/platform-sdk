@@ -1,6 +1,6 @@
 # Fystack Platform SDK
 
-A TypeScript SDK for Fystack's wallet and payment services, providing seamless integration with EVM, Solana, and Tron blockchains.
+A TypeScript SDK for Fystack's wallet and payment services, providing seamless integration with EVM, Solana, Tron, Bitcoin, and Stellar blockchains.
 
 ## Installation
 
@@ -185,6 +185,10 @@ console.log('Solana Address:', sol.address)
 const tron = await sdk.getDepositAddress(wallet.wallet_id, AddressType.Tron)
 console.log('Tron Address:', tron.address)
 
+// Get Stellar deposit address
+const stellar = await sdk.getDepositAddress(wallet.wallet_id, AddressType.Stellar)
+console.log('Stellar Address:', stellar.address)
+
 // For Bitcoin, prefer the asset-specific lookup so Apex selects the
 // correct mainnet or testnet Bech32 address
 const btc = await sdk.getDepositAddressByAssetId(wallet.wallet_id, 'BITCOIN_ASSET_UUID')
@@ -254,6 +258,50 @@ const withdrawal = await sdk.requestWithdrawal('WALLET_ID', {
   notes: 'Monthly payout'
 })
 ```
+
+### Stellar withdrawals
+
+Use `XLM` with `STELLAR_MAINNET` or `STELLAR_TESTNET`. Exchanges and other
+custodians often require a memo to credit the deposit:
+
+```typescript
+import { MemoType } from '@fystack/sdk'
+
+const withdrawal = await sdk.requestWithdrawal('WALLET_ID', {
+  asset: 'XLM',
+  network: 'STELLAR_MAINNET',
+  amount: '25',
+  recipientAddress: 'GRecipientAddress',
+  memo: '123456789',
+  memoType: MemoType.Id
+})
+```
+
+| `memoType` | `memo` format |
+| --- | --- |
+| `MemoType.Text` (default) | Printable ASCII without ``< > " ' & ` ``, up to 28 bytes |
+| `MemoType.Id` | Unsigned 64-bit integer, as a string |
+| `MemoType.Hash`, `MemoType.Return` | 32 bytes, hex encoded |
+
+Match the type the recipient asks for. A numeric memo sent without
+`MemoType.Id` goes on-chain as text, and an exchange that expects an ID may not
+credit it.
+
+Apex rejects a memo on networks that do not support one. It also rejects a
+withdrawal of an issued asset such as USDC when the recipient has no trustline
+for it, and an XLM withdrawal too small to activate a new recipient account.
+
+A Fystack wallet also needs a trustline before it can receive an issued asset.
+Requesting a deposit address does not create it. Fund the wallet with XLM, then
+add the asset:
+
+```typescript
+await sdk.addAssetToWallet('WALLET_ID', 'USDC_ASSET_UUID')
+```
+
+Apex creates the trustline in the background. `asset_opt_in_status` from
+`getWalletAssets` is `active` once it exists. If it is `failed`, for example
+because the wallet had too little XLM, call `addAssetToWallet` again to retry.
 
 ## Create Onchain Transaction
 
