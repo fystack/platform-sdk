@@ -4,6 +4,7 @@ import { StatusPoller, StatusPollerOptions } from './utils/statusPoller'
 import {
   CreateWalletResponse,
   WalletCreationStatusResponse,
+  AddAssetToWalletResponse,
   WalletAsset,
   DepositAddressResponse,
   APICredentials,
@@ -19,7 +20,14 @@ import {
   RequestOptions
 } from './types'
 import { characterLength, validateUUID } from './utils'
-import { AddressType, FeePriority, WalletCreationStatus, WalletPurpose, WalletType } from './enum'
+import {
+  AddressType,
+  FeePriority,
+  MemoType,
+  WalletCreationStatus,
+  WalletPurpose,
+  WalletType
+} from './enum'
 
 // Wallet purposes Apex accepts when creating a wallet
 const CREATABLE_WALLET_PURPOSES: string[] = [
@@ -200,9 +208,24 @@ export class FystackSDK {
   }
 
   /**
+   * Adds an asset to a wallet. For assets that need an on-chain opt-in, such as
+   * a Stellar trustline, Apex creates it in the background: poll getWalletAssets
+   * until asset_opt_in_status is active. Calling this again retries a failed opt-in.
+   * @param walletId The wallet ID
+   * @param assetId The asset ID
+   * @returns Promise with the wallet asset, without the nested asset details
+   */
+  async addAssetToWallet(walletId: string, assetId: string): Promise<AddAssetToWalletResponse> {
+    validateUUID(walletId, 'walletId')
+    validateUUID(assetId, 'assetId')
+
+    return this.apiService.addAssetToWallet(walletId, assetId)
+  }
+
+  /**
    * Gets deposit address for a wallet by address type
    * @param walletId The wallet ID
-   * @param addressType The type of address (evm, btc, sol, tron)
+   * @param addressType The type of address (evm, btc, sol, tron, stellar)
    * @returns Promise with deposit address information
    */
   async getDepositAddress(
@@ -302,6 +325,21 @@ export class FystackSDK {
       throw new Error(
         `Invalid fee priority: ${params.feePriority}. Must be one of: ${Object.values(FeePriority).join(', ')}`
       )
+    }
+
+    if (params.memo && characterLength(params.memo) > 64) {
+      throw new Error('Memo exceeds maximum length of 64 characters')
+    }
+
+    if (params.memoType !== undefined) {
+      if (!Object.values(MemoType).includes(params.memoType)) {
+        throw new Error(
+          `Invalid memo type: ${params.memoType}. Must be one of: ${Object.values(MemoType).join(', ')}`
+        )
+      }
+      if (!params.memo) {
+        throw new Error('memoType requires a memo')
+      }
     }
 
     this.log(`Requesting withdrawal from wallet ${walletId}`)

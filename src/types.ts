@@ -1,8 +1,10 @@
 import { SweepTaskParams } from './api'
 import { RequestSigner } from './requestSigner'
 import {
+  AssetOptInStatus,
   DestinationType,
   FeePriority,
+  MemoType,
   ReserveType,
   SweepStrategy,
   SweepType,
@@ -178,8 +180,14 @@ export interface WalletAsset {
   asset_id: string
   deposit_address: string
   hidden: boolean
+  /** On-chain opt-in state, such as a Stellar trustline. "none" on networks that need no opt-in */
+  asset_opt_in_status?: AssetOptInStatus
+  asset_opt_in_tx_hash?: string
   asset: WalletAssetDetail
 }
+
+/** Apex does not load the nested asset details when it adds an asset */
+export type AddAssetToWalletResponse = Omit<WalletAsset, 'asset'>
 
 export interface DepositAddressResponse {
   asset_id?: string
@@ -225,6 +233,10 @@ export interface RequestWithdrawalParams {
   /** Transaction category UUIDs */
   categoryIds?: string[]
   feePriority?: FeePriority
+  /** On-chain memo, up to 64 characters. Only networks with memos, such as Stellar, accept it */
+  memo?: string
+  /** Requires memo. Apex treats a memo without a type as text */
+  memoType?: MemoType
 }
 
 export interface WithdrawalApproval {
@@ -267,6 +279,8 @@ export interface Withdrawal {
   asset_hold_id: string
   error_reason?: string
   categories?: TxCategory[]
+  memo?: string
+  memo_type?: MemoType
 }
 
 export interface RequestWithdrawalResponse {

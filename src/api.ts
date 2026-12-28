@@ -12,6 +12,7 @@ import {
   TransactionStatusResponse,
   CreateWalletResponse,
   WalletCreationStatusResponse,
+  AddAssetToWalletResponse,
   WalletAsset,
   DepositAddressResponse,
   RescanTransactionParams,
@@ -138,7 +139,7 @@ export class APIService {
 
   // Signs exactly the body bytes it sends.
   private async send(
-    method: 'GET' | 'POST',
+    method: 'GET' | 'POST' | 'PUT',
     endpoint: string,
     body?: Record<string, any>,
     options?: RequestOptions
@@ -227,9 +228,21 @@ export class APIService {
   }
 
   /**
+   * Adds an asset to a wallet
+   * @param walletId The wallet ID
+   * @param assetId The asset ID
+   * @returns The wallet asset, without the nested asset details
+   */
+  async addAssetToWallet(walletId: string, assetId: string): Promise<AddAssetToWalletResponse> {
+    const endpoint = this.API.endpoints.addAssetToWallet(walletId, assetId)
+    const response = await this.send('PUT', endpoint)
+    return response.data
+  }
+
+  /**
    * Gets deposit address for a wallet by address type
    * @param walletId The wallet ID
-   * @param addressType The type of address (evm, btc, sol, tron)
+   * @param addressType The type of address (evm, btc, sol, tron, stellar)
    * @returns Deposit address response
    */
   async getDepositAddress(
@@ -376,7 +389,7 @@ export class WebhookService {
 }
 
 async function request(
-  method: 'GET' | 'POST',
+  method: 'GET' | 'POST' | 'PUT',
   endpoint: string,
   body: string | undefined,
   headers: Record<string, string>
@@ -483,7 +496,9 @@ export function transformRequestWithdrawalParams(data: RequestWithdrawalParams) 
     ...(data.notes !== undefined && { notes: data.notes }),
     ...(data.skipBalanceCheck !== undefined && { skip_balance_check: data.skipBalanceCheck }),
     ...(data.categoryIds !== undefined && { category_ids: data.categoryIds }),
-    ...(data.feePriority !== undefined && { fee_priority: data.feePriority })
+    ...(data.feePriority !== undefined && { fee_priority: data.feePriority }),
+    ...(data.memo !== undefined && { memo: data.memo }),
+    ...(data.memoType !== undefined && { memo_type: data.memoType })
   }
 }
 
