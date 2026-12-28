@@ -305,7 +305,7 @@ because the wallet had too little XLM, call `addAssetToWallet` again to retry.
 
 ## Create Onchain Transaction
 
-Sign and broadcast transactions directly on EVM or Solana networks using the built-in signers.
+Sign and broadcast transactions directly on EVM networks using the built-in signer.
 
 ### EVM (Ethereum, Polygon, BSC, etc.)
 
@@ -338,42 +338,6 @@ Apex builds EIP-1559 transactions only. `sendTransaction` populates
 set; legacy `gasPrice` transactions are rejected. To use a custom API domain,
 pass it as the fifth constructor argument:
 `new EtherSigner(credentials, environment, provider, pollerOptions, 'api.example.com')`.
-
-### Solana
-
-> Current Apex deployments reject Solana raw transactions and `solana_signMessage`.
-> `SolanaSigner` is kept for deployments that enable the legacy contract; use
-> wallet withdrawals otherwise.
-
-```typescript
-import { SolanaSigner, Environment } from '@fystack/sdk'
-import { Connection, PublicKey, SystemProgram, Transaction } from '@solana/web3.js'
-
-const signer = new SolanaSigner(
-  { apiKey: 'YOUR_API_KEY', apiSecret: 'YOUR_API_SECRET' },
-  Environment.Production
-)
-
-const fromAddress = await signer.getAddress()
-const fromPubkey = new PublicKey(fromAddress)
-const toPubkey = new PublicKey('RECIPIENT_SOLANA_ADDRESS')
-
-const connection = new Connection('https://api.mainnet-beta.solana.com/')
-const { blockhash } = await connection.getLatestBlockhash({ commitment: 'finalized' })
-
-const transaction = new Transaction().add(
-  SystemProgram.transfer({ fromPubkey, toPubkey, lamports: 1_000_000 })
-)
-transaction.recentBlockhash = blockhash
-transaction.feePayer = fromPubkey
-
-const serialized = transaction
-  .serialize({ requireAllSignatures: false, verifySignatures: false })
-  .toString('base64')
-
-const signature = await signer.signTransaction(serialized)
-console.log('Transaction signature:', signature)
-```
 
 ## Sweep Task
 
